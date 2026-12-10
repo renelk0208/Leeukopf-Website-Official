@@ -97,7 +97,6 @@ const FrenchCollectionPage = lazy(() => import('./pages/products/FrenchCollectio
 const GelItUpPage = lazy(() => import('./pages/brands/GelItUpPage'));
 
 import CookieConsent from './components/CookieConsent';
-import TawkChat from './components/TawkChat';
 import StickyBooking from './components/StickyBooking';
 import WhatsAppFloatButton from './components/WhatsAppFloatButton';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -242,7 +241,6 @@ function App() {
       </Suspense>
       </ErrorBoundary>
       <CookieConsent />
-      <TawkChat />
       <WhatsAppFloatButton />
       <StickyBooking />
     </>
