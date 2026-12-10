@@ -20,9 +20,9 @@ export default function CertificatesBanner() {
       height: 120
     },
     {
-      label: 'Leaping Bunny Approved',
+      label: 'Cruelty Free International Approved',
       image: '/img/certifications/cruelty-free-internationl.png',
-      alt: 'Leaping Bunny Approved Cruelty Free Certification',
+      alt: 'Approved by Cruelty Free International',
       width: 120,
       height: 120
     },

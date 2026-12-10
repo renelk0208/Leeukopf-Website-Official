@@ -43,10 +43,10 @@ export default function CertificatesPage() {
       height: 600
     },
     {
-      name: 'Leaping Bunny – Cruelty Free Certification',
+      name: 'Cruelty Free International – Approval',
       image: '/img/Certifications-And-Compliance/cruelty-free-international-26-27_page-0001.jpg',
-      alt: 'Cruelty Free International Leaping Bunny Certificate of Approval',
-      description: 'Cruelty Free International Leaping Bunny approval for cosmetic and personal care products.',
+      alt: 'Cruelty Free International Certificate of Approval',
+      description: 'Approved by Cruelty Free International for cosmetic and personal care products.',
       width: 800,
       height: 600
     },

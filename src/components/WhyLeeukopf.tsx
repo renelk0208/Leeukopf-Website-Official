@@ -7,7 +7,7 @@ export default function WhyLeeukopf() {
     'All products developed under Good Manufacturing Practice (GMP) standards.',
     'Registered through the European CPNP Portal for full regulatory compliance.',
     'Supported by complete Medical Safety Data Sheets (MSDS) and product documentation.',
-    'Leaping Bunny Cruelty-Free approved — proof of ethical, animal-friendly production.',
+    'Approved by Cruelty Free International — proof of ethical, animal-friendly production.',
     'Certified with Free Sale Certificates for smooth international export.',
     'Proud member of the Bulgarian Cosmetics Association, recognised within the EU industry.',
   ];

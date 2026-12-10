@@ -35,10 +35,10 @@ const faqItems: FAQItem[] = [
   {
     question: 'Are your gel polishes HEMA-free?',
     answers: [
-      'HEMA-free and ultra-clean options available',
-      '21-free, cruelty-free systems',
-      'EU-formulated and produced',
-      'Fully compliant for sale'
+      'Yes. All Leeukopf gel polish formulas are HEMA-free and TPO-free',
+      '21-free systems, approved by Cruelty Free International',
+      'Formulated and produced in our own GMP-certified factory in Blagoevgrad, Bulgaria (EU)',
+      'Fully compliant for sale in the EU'
     ]
   },
   {
@@ -52,17 +52,19 @@ const faqItems: FAQItem[] = [
   {
     question: 'What are your minimum order quantities?',
     answers: [
-      'Flexible MOQs by product type',
-      'Suitable for startups and established distributors',
+      'Bottled gel polish: from 25 pieces per colour',
+      'Bulk gel polish: from 1 kg per shade',
+      'Jars, tubes and other packaging: confirmed in your first consultation',
+      'Suitable for start-up brands, salons, academies and established distributors',
       'Volume pricing available'
     ]
   },
   {
     question: 'How long does production take?',
     answers: [
-      'Clear timelines agreed upfront',
-      'Reliable EU production schedules',
-      'Transparent planning with no surprises'
+      'First order: 4–6 weeks from approved samples to dispatch',
+      'Repeat orders: 1–3 weeks',
+      'Exact timeline confirmed before production starts'
     ]
   },
   {
@@ -76,9 +78,27 @@ const faqItems: FAQItem[] = [
   {
     question: 'Is EU compliance included?',
     answers: [
-      'Full EU cosmetic compliance included',
-      'Safety assessments and documentation handled',
-      'Ready for legal sale'
+      'Full EU cosmetic compliance support included',
+      'CPNP notification support, safety assessment (CPSR) and Product Information File (PIF)',
+      'Ready for legal sale in the EU'
+    ]
+  },
+  {
+    question: 'What certifications does Leeukopf Laboratories hold?',
+    answers: [
+      'GMP certificate for cosmetics manufacturing',
+      'ISO 9001:2015 quality management system, including our in-house laboratory',
+      'Approved by Cruelty Free International',
+      'TPO-free compliance certificate and Free Sale Certificate for gel polish',
+      'FDA compliance certificate and SFDA (Saudi Arabia) Certificate of Conformity',
+      { text: 'View all certificates', link: { url: '/certificates-and-compliance', label: 'Certificates & Compliance' } }
+    ]
+  },
+  {
+    question: 'Where is Leeukopf Laboratories based?',
+    answers: [
+      'Head office in Sofia, Bulgaria; factory and laboratory in Blagoevgrad, Bulgaria',
+      'EU manufacturer operated by Thermitek Ltd'
     ]
   },
   {

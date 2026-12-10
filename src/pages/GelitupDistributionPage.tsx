@@ -58,7 +58,7 @@ export default function GelitupDistributionPage() {
               Founded in 2011, GEL.IT.UP by GIUP® stands for Superior Innovation — delivering professional-grade nail products that meet strict EU regulations and global GMP standards.
             </p>
             <p className="text-gray-600 font-light leading-relaxed text-sm sm:text-base md:text-lg mt-4">
-              We are proudly cruelty-free (Leaping Bunny certified) and distribute exclusively to industry professionals to uphold the highest standards.
+              We are proudly cruelty-free (approved by Cruelty Free International) and distribute exclusively to industry professionals to uphold the highest standards.
             </p>
             <p className="text-gray-600 font-light leading-relaxed text-sm sm:text-base md:text-lg mt-4">
               With personal 1-on-1 support, a growing global distributor family, and a strong commitment to sustainability and inclusivity, we believe in responsible beauty for a healthier, more respectful world.
