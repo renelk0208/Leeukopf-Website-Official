@@ -23,7 +23,7 @@ export default function ProductSEO({ category }: ProductSEOProps) {
             wear and easy removal when used with compatible base and top coat systems.
           </p>
           <p className="text-gray-600 font-light leading-relaxed text-sm sm:text-base mb-4">
-            We offer HEMA-free and TPO-free options across our gel polish range, supporting brands who want to 
+            Every formula in our gel polish range is HEMA-free and TPO-free, supporting brands who want to 
             meet evolving market expectations while maintaining excellent performance. All formulas are produced 
             under controlled conditions with documented batch consistency.
           </p>
