@@ -149,6 +149,8 @@ export default async (request, context) => {
   if (
     url.pathname.startsWith('/.netlify/') ||
     url.pathname.startsWith('/_prerender/') ||
+    // Site-ownership verification files (OpenAI Business Hub, Bing, Google)
+    url.pathname.startsWith('/openai-business-profile-') ||
     url.pathname.match(/\.(css|js|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|json|xml|txt)$/)
   ) {
     return context.next()
