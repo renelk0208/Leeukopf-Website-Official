@@ -25,6 +25,18 @@ const ALLOWED_BOTS = [
   /dotbot/i,
   /rogerbot/i,
   /screaming frog/i,
+  // AI search / answer engines — must reach the site for AI visibility
+  /oai-searchbot/i,
+  /chatgpt-user/i,
+  /gptbot/i,
+  /perplexitybot/i,
+  /perplexity-user/i,
+  /claudebot/i,
+  /claude-searchbot/i,
+  /claude-user/i,
+  /google-extended/i,
+  /applebot-extended/i,
+  /ccbot/i,
 ]
 
 // Patterns that indicate automated/headless traffic
