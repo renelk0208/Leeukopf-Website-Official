@@ -37,4 +37,4 @@ User-agent: DataForSeoBot
 User-agent: MJ12bot
 Disallow: /
 
-Sitemap: https://www.leeukopf.com/sitemap.xml
+Sitemap: https://leeukopf.com/sitemap.xml

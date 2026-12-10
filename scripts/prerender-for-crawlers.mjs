@@ -170,12 +170,16 @@ async function main() {
         await autoScroll(page);
         await new Promise((r) => setTimeout(r, 800));
 
-        const { html, textLength } = await page.evaluate(() => {
+        const { html, textLength, jsonLd } = await page.evaluate(() => {
           const root = document.getElementById('root');
-          if (!root) return { html: '', textLength: 0 };
+          // Structured data that React adds at runtime (e.g. FAQPage schema).
+          const jsonLd = Array.from(
+            document.querySelectorAll('head script[type="application/ld+json"][id]')
+          ).map((n) => n.outerHTML);
+          if (!root) return { html: '', textLength: 0, jsonLd };
           const clone = root.cloneNode(true);
           clone.querySelectorAll('script, noscript, iframe').forEach((n) => n.remove());
-          return { html: clone.innerHTML, textLength: (root.innerText || '').trim().length };
+          return { html: clone.innerHTML, textLength: (root.innerText || '').trim().length, jsonLd };
         });
 
         if (textLength < MIN_TEXT_CHARS) {
@@ -184,13 +188,17 @@ async function main() {
         }
 
         const template = routeTemplate(route);
-        const filled = template.replace(
+        let filled = template.replace(
           /<div id="root"><\/div>/,
-          `<div id="root">${html}</div>`
+          () => `<div id="root">${html}</div>`
         );
         if (filled === template) {
           failed.push(`${route} (no empty #root in template)`);
           continue;
+        }
+
+        if (jsonLd.length) {
+          filled = filled.replace('</head>', () => `${jsonLd.join('\n')}\n</head>`);
         }
 
         const dest = outFile(route);
