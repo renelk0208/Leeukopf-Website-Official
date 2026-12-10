@@ -5,7 +5,7 @@ export default function CpnpComplianceSupportPage() {
   const processSteps = [
     { number: 1, title: 'Initial Consultation', description: 'Discuss your brand vision, target markets, and product requirements' },
     { number: 2, title: 'Quotation & Agreement', description: 'Receive detailed pricing including CPNP support, finalize order' },
-    { number: 3, title: 'Color Selection', description: 'Choose from 200+ stock shades or develop custom colors (MOQ applies)' },
+    { number: 3, title: 'Color Selection', description: 'Choose from 2000+ shades or develop custom colors (MOQ applies)' },
     { number: 4, title: 'Safety Assessment (CPSR)', description: 'Our qualified safety assessor prepares your Cosmetic Product Safety Report' },
     { number: 5, title: 'PIF Compilation', description: 'Complete Product Information File assembled per EU Regulation 1223/2009' },
     { number: 6, title: 'Label Design & Approval', description: 'Create compliant labels with your branding—we review for regulatory compliance' },

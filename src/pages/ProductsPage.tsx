@@ -21,7 +21,7 @@ export default function ProductsPage() {
       title: 'Gel Polish Systems',
       text: 'High-pigment, self-levelling UV/LED gel polishes with a smooth application and consistent coverage. Available in hundreds of shades, from classic nudes to bold fashion colours, as well as glitters and speciality effects.',
       bullets: [
-        'HEMA- and TPO-free options available',
+        'All formulas HEMA-free and TPO-free',
         'Salon-tested wear and easy soak-off',
         'Compatible base and top systems for optimal adhesion and shine'
       ]
@@ -79,7 +79,7 @@ export default function ProductsPage() {
   }> = [
     {
       title: 'Gel Polish',
-      subtitle: 'High-pigment, self-levelling UV/LED gel polishes with HEMA-free and TPO-free options',
+      subtitle: 'High-pigment, self-levelling UV/LED gel polishes — all HEMA-free and TPO-free',
       imageSrc: '/img/products/gel_polishes/gel_polish_category_category-card-image-1.jpeg',
       href: '/products/gel-polish',
       alt: 'Gel Polish',
