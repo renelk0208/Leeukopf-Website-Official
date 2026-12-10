@@ -52,7 +52,7 @@ export default function CpnpComplianceSupportPage() {
     },
     {
       question: 'What\'s the minimum order quantity (MOQ) for private label?',
-      answer: 'The minimum order for gel polish colours is 2,000 units in total, and you can mix and match shades. This ensures economical production while maintaining GMP quality standards.'
+      answer: 'The minimum order is 2,000 units in total. You can mix colours, top coats, bases and other products, with a minimum of 25 pieces per colour. This ensures economical production while maintaining GMP quality standards.'
     },
     {
       question: 'How long does the CPNP documentation process take?',
@@ -232,7 +232,7 @@ export default function CpnpComplianceSupportPage() {
           <div className="card p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Minimum Order Quantities</h3>
             <ul className="space-y-2 text-gray-600 mb-6">
-              <li><strong>Gel Polish Colours:</strong> Minimum order 2,000 units in total, and you can mix & match shades</li>
+              <li><strong>Private label orders:</strong> Minimum 2,000 units in total, mixed across colours, tops, bases and other products (minimum 25 pieces per colour)</li>
             </ul>
             
             <h3 className="text-lg font-semibold text-gray-900 mb-4 mt-6">Bottle Sizes Available</h3>

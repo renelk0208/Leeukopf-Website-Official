@@ -35,7 +35,7 @@ export default function ShimmerGlitterBuilderGelPage() {
           </p>
           <p className="text-base sm:text-lg text-gray-600 font-light leading-relaxed">
             HEMA-free and EU certified. Ideal for overlays, extensions, and encapsulation designs.
-            Minimum order: 25 pieces per colour.
+            Minimum 25 pieces per colour (2,000 units per order in total).
           </p>
         </div>
       </div>
@@ -77,7 +77,7 @@ export default function ShimmerGlitterBuilderGelPage() {
           </li>
           <li className="flex items-start">
             <span className="text-primary mr-2">•</span>
-            <span>Minimum order: 25 pieces per colour</span>
+            <span>Minimum 25 pieces per colour (2,000 units per order in total)</span>
           </li>
           <li className="flex items-start">
             <span className="text-primary mr-2">•</span>

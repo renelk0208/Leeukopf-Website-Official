@@ -52,7 +52,9 @@ const faqItems: FAQItem[] = [
   {
     question: 'What are your minimum order quantities?',
     answers: [
-      'Bottled gel polish: from 25 pieces per colour',
+      'Minimum order: 2,000 units in total, mixed across colours, top coats, bases and other products',
+      'Minimum 25 pieces per colour within that order',
+      'The 2,000-unit minimum comes from the bottle and packaging order made for your brand',
       'Bulk gel polish: from 1 kg per shade',
       'Jars, tubes and other packaging: confirmed in your first consultation',
       'Suitable for start-up brands, salons, academies and established distributors',

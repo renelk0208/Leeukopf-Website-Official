@@ -123,7 +123,7 @@ export default function Footer() {
               />
             </Link>
             <p className="text-[#6B6B6B] text-sm font-light leading-relaxed mb-4">
-              GMP-certified gel polish manufacturer in Bulgaria. In-house lab, HEMA-free formulas, private label from 25 pieces.
+              GMP-certified gel polish manufacturer in Bulgaria. In-house lab, HEMA-free formulas, private label from 2,000 units per order (min. 25 per colour).
             </p>
             
             {/* Business Address - More visible for local SEO */}
