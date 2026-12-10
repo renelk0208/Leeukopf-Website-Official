@@ -99,6 +99,7 @@ const GelItUpPage = lazy(() => import('./pages/brands/GelItUpPage'));
 import CookieConsent from './components/CookieConsent';
 import StickyBooking from './components/StickyBooking';
 import WhatsAppFloatButton from './components/WhatsAppFloatButton';
+import AskAssistantBubble from './components/AskAssistantBubble';
 import ErrorBoundary from './components/ErrorBoundary';
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -242,6 +243,7 @@ function App() {
       </ErrorBoundary>
       <CookieConsent />
       <WhatsAppFloatButton />
+      <AskAssistantBubble />
       <StickyBooking />
     </>
   );
