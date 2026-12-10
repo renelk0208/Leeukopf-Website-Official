@@ -341,7 +341,7 @@ export default function PrivateLabelPage() {
         </h2>
         <p className="text-gray-600 font-light leading-relaxed text-sm sm:text-base mb-4">
           {/* TODO: Replace [X] with your actual starting MOQ per shade */}
-          Most first launches start from 25 pieces per colour (bottled) or 1kg per shade (bulk). We'll confirm exact numbers for your specific packaging in your first consultation.
+          Private label orders start from 2,000 units in total, mixed across colours, tops, bases and other products, with a minimum of 25 pieces per colour. Bulk starts from 1 kg per shade. We'll confirm exact numbers for your specific packaging in your first consultation.
         </p>
         <ul className="space-y-2">
           {['Different MOQs for bottles, jars and bulk', 'Standard lead times for repeat orders after first setup', 'Clear communication if anything affects production schedules'].map((bullet, index) => (

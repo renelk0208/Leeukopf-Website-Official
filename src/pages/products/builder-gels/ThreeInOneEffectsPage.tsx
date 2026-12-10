@@ -45,7 +45,7 @@ export default function ThreeInOneEffectsPage() {
           </p>
           <p className="text-base sm:text-lg text-gray-600 font-light leading-relaxed">
             HEMA-free and EU certified. Perfect for clients who want effortless sparkle with long-lasting,
-            professional wear. Minimum order: 25 pieces per colour.
+            professional wear. Minimum 25 pieces per colour (2,000 units per order in total).
           </p>
         </div>
       </div>
@@ -105,7 +105,7 @@ export default function ThreeInOneEffectsPage() {
           </li>
           <li className="flex items-start">
             <span className="text-primary mr-2">•</span>
-            <span>Minimum order: 25 pieces per colour</span>
+            <span>Minimum 25 pieces per colour (2,000 units per order in total)</span>
           </li>
           <li className="flex items-start">
             <span className="text-primary mr-2">•</span>

@@ -90,7 +90,7 @@ export default function ThreeInOneBuilderGelsPage() {
           </li>
           <li className="flex items-start">
             <span className="text-primary mr-2">•</span>
-            <span>Minimum order: 25 pieces per colour</span>
+            <span>Minimum 25 pieces per colour (2,000 units per order in total)</span>
           </li>
           <li className="flex items-start">
             <span className="text-primary mr-2">•</span>
