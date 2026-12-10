@@ -98,3 +98,10 @@
   for = "/registerSW.js"
   [headers.values]
     Cache-Control = "no-store, no-cache, must-revalidate"
+
+# Prerendered snapshots for crawlers (served via the bot-protection edge
+# function at the real URL). Keep the raw /_prerender/ copies out of indexes.
+[[headers]]
+  for = "/_prerender/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
