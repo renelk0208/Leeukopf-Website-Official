@@ -151,8 +151,8 @@ export async function emailLead(
   const text = fillTemplate(unmark(opts.body || template.body), lead).slice(0, 20000);
   const { Resend } = await import('resend');
   const result = await new Resend(apiKey).emails.send({
-    // Same verified sender as the rest of the site; replies still go to info@leeukopf.com.
-    from: `Leeukopf Laboratories <${process.env.RESEND_FROM_EMAIL || 'noreply@leeukopf.com'}>`,
+    // leeukopf.com is verified in Resend; override with META_LEADS_FROM_EMAIL if ever needed.
+    from: `Leeukopf Laboratories <${process.env.META_LEADS_FROM_EMAIL || 'info@leeukopf.com'}>`,
     to: lead.email,
     replyTo: 'info@leeukopf.com',
     subject,
