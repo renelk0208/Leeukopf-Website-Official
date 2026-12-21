@@ -68,7 +68,7 @@ function fill(text: string, lead: MetaLead, whatsapp: string, registrationUrl: s
     full_name: lead.fullName,
     form_name: lead.formName || 'Facebook',
     country: lead.country,
-    whatsapp: whatsapp.replace(/^\+359(\d{2})(\d{3})(\d{4})$/, '+359 $1 $2 $3'),
+    whatsapp: whatsapp.replace(/^\+30(\d{3})(\d{3})(\d{4})$/, '+30 $1 $2 $3'),
     whatsapp_link: `https://wa.me/${whatsapp.replace(/\D/g, '')}`,
     registration_link: registrationUrl,
   };
@@ -334,7 +334,7 @@ export default function AdminMetaLeadsTab({ accessToken }: { accessToken: string
           </div>
           <p className="mt-1">
             {autoEmail?.enabled
-              ? `Every new lead since ${when(autoEmail.since)} gets the standard email from info@leeukopf.com as soon as it arrives. Older leads: send by hand.`
+              ? `Every new lead since ${when(autoEmail.since)} gets the standard email (replies go to info@leeukopf.com) as soon as it arrives. Older leads: send by hand.`
               : 'Off: nothing is sent automatically. Send emails by hand below.'}
           </p>
           <button onClick={() => { setTemplateDraft({ subject: template?.subject ?? '', body: template?.body ?? '' }); setEditingTemplate((v) => !v); }}
@@ -462,7 +462,7 @@ export default function AdminMetaLeadsTab({ accessToken }: { accessToken: string
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => busy !== composeFor.id && setComposeFor(null)}>
           <div className="w-full max-w-2xl bg-slate-900 border border-cyan-500/30 rounded-2xl p-6 space-y-3" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-lg font-semibold text-white">Email {composeFor.fullName}</h3>
-            <p className="text-xs text-gray-400">To {composeFor.email} · from info@leeukopf.com · you can change the text for this lead before sending</p>
+            <p className="text-xs text-gray-400">To {composeFor.email} · from Leeukopf Laboratories, replies go to info@leeukopf.com · you can change the text for this lead before sending · the registration link shows as a “Complete your registration” button and the WhatsApp link as “Chat on WhatsApp”</p>
             <input value={draft.subject} onChange={(e) => setDraft((d) => ({ ...d, subject: e.target.value }))}
               className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" />
             <textarea value={draft.body} onChange={(e) => setDraft((d) => ({ ...d, body: e.target.value }))} rows={16}

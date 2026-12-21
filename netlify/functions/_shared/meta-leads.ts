@@ -17,7 +17,9 @@ import { getStore } from '@netlify/blobs';
  */
 
 export const DEFAULT_PAGE_ID = '706697112526756';
-export const WHATSAPP_NUMBER = '+359876777984';
+export const WHATSAPP_NUMBER = '+306940715233';
+export const WHATSAPP_DISPLAY = '+30 694 071 5233';
+const EMAIL_LOGO = 'https://www.leeukopf.com/img/Logos/leeukopf_email_logo.png';
 
 export type LeadStatus = 'new' | 'contacted' | 'interested' | 'meeting' | 'samples' | 'won' | 'not_fit';
 export const LEAD_STATUSES: LeadStatus[] = ['new', 'contacted', 'interested', 'meeting', 'samples', 'won', 'not_fit'];
@@ -141,7 +143,8 @@ export async function emailLead(
   const text = fillTemplate(opts.body || template.body, lead).slice(0, 20000);
   const { Resend } = await import('resend');
   const result = await new Resend(apiKey).emails.send({
-    from: 'Leeukopf Laboratories <info@leeukopf.com>',
+    // Same verified sender as the rest of the site; replies still go to info@leeukopf.com.
+    from: `Leeukopf Laboratories <${process.env.RESEND_FROM_EMAIL || 'noreply@leeukopf.com'}>`,
     to: lead.email,
     replyTo: 'info@leeukopf.com',
     subject,
@@ -215,22 +218,74 @@ export function fillTemplate(text: string, lead: Pick<MetaLead, 'fullName' | 'fo
     full_name: lead.fullName,
     form_name: lead.formName || 'Facebook',
     country: lead.country || '',
-    whatsapp: wa.replace(/^\+359(\d{2})(\d{3})(\d{4})$/, '+359 $1 $2 $3'),
+    whatsapp: WHATSAPP_DISPLAY,
     whatsapp_link: `https://wa.me/${wa.replace(/\D/g, '')}`,
     registration_link: REGISTRATION_URL,
   };
   return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k: string) => (k in vars ? vars[k] : m));
 }
 
-/** Plain text → simple HTML email (links clickable, line breaks kept). */
+/**
+ * Plain text → branded HTML email. The registration address becomes a button, the WhatsApp
+ * address a "Chat on WhatsApp" link, other web addresses short link text — no long raw URLs.
+ */
 export function textToHtml(text: string): string {
-  const html = esc(text)
-    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>')
-    .replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')
-    .split(/\n{2,}/)
-    .map((para) => `<p style="margin:0 0 14px">${para.replace(/\n/g, '<br>')}</p>`)
-    .join('');
-  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1f2933;max-width:620px">${html}</div>`;
+  const waUrl = `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, '')}`;
+  const linkText = (url: string) => {
+    try {
+      const u = new URL(url);
+      return (u.hostname + u.pathname).replace(/^www\./, 'www.').replace(/\/$/, '');
+    } catch {
+      return url;
+    }
+  };
+  const button = (url: string, label: string) =>
+    `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:6px 0 18px"><tr><td style="border-radius:6px;background:#1f2566">` +
+    `<a href="${url}" style="display:inline-block;padding:13px 26px;color:#ffffff;font-weight:bold;text-decoration:none;font-size:15px">${label}</a></td></tr></table>`;
+
+  const paragraphs = text.trim().split(/\n{2,}/).map((para) => {
+    const regBase = REGISTRATION_URL.split('?')[0];
+    const lines = para.split('\n').map((line) => {
+      // a line that is only the registration address → button
+      if (line.trim().startsWith(regBase) && !/\s/.test(line.trim())) return `\uE001${button(esc(line.trim()), 'Complete your registration')}`;
+      const placeholders: string[] = [];
+      const keep = (html: string) => `\uE000${placeholders.push(html) - 1}\uE000`;
+      let out = line
+        .replace(/\s*\((https:\/\/wa\.me\/\d+)\)/g, (_m, url: string) => ' ' + keep(`(<a href="${esc(url)}" style="color:#1f2566;font-weight:bold">Chat on WhatsApp</a>)`))
+        .replace(/https?:\/\/[^\s)]+/g, (url) =>
+          keep(url.startsWith(REGISTRATION_URL.split('?')[0])
+            ? `<a href="${esc(url)}" style="color:#1f2566;font-weight:bold">registration form</a>`
+            : url.startsWith(waUrl)
+              ? `<a href="${esc(url)}" style="color:#1f2566;font-weight:bold">Chat on WhatsApp</a>`
+              : `<a href="${esc(url)}" style="color:#1f2566">${esc(linkText(url))}</a>`))
+        .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, (mail) => keep(`<a href="mailto:${esc(mail)}" style="color:#1f2566">${esc(mail)}</a>`))
+        .replace(/\bwww\.leeukopf\.com\b/g, () => keep(`<a href="https://www.leeukopf.com" style="color:#1f2566">www.leeukopf.com</a>`));
+      out = esc(out).replace(/\uE000(\d+)\uE000/g, (_m, i: string) => placeholders[Number(i)]);
+      return out;
+    });
+    // keep buttons outside <p> so they render as blocks
+    const parts: string[] = [];
+    let current: string[] = [];
+    const flush = () => {
+      if (current.length) parts.push(`<p style="margin:0 0 14px">${current.join('<br>')}</p>`);
+      current = [];
+    };
+    for (const l of lines) {
+      if (l.startsWith('\uE001')) {
+        flush();
+        parts.push(l.slice(1));
+      } else current.push(l);
+    }
+    flush();
+    return parts.join('');
+  });
+
+  return `<div style="background:#f4f5f8;padding:24px 12px">
+<div style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1f2933">
+<div style="padding:22px 28px 10px;text-align:center;border-bottom:1px solid #e6e8ef"><img src="${EMAIL_LOGO}" alt="Leeukopf Laboratories" width="190" style="max-width:190px;height:auto"></div>
+<div style="padding:24px 28px 10px">${paragraphs.join('')}</div>
+<div style="padding:14px 28px;background:#f8f9fb;color:#6b7280;font-size:12px;text-align:center">Leeukopf Laboratories · EU manufacturer of professional nail products · <a href="https://www.leeukopf.com" style="color:#6b7280">www.leeukopf.com</a></div>
+</div></div>`;
 }
 
 function blankLead(partial: Partial<MetaLead> & Pick<MetaLead, 'id' | 'createdTime'>): MetaLead {

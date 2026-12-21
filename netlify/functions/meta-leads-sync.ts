@@ -32,7 +32,7 @@ export default async () => {
 <td style="padding:4px 8px">${esc(l.phone)}</td><td style="padding:4px 8px">${esc(l.country)}</td><td style="padding:4px 8px">${esc(l.formName)}</td></tr>`)
         .join('');
       await new Resend(apiKey).emails.send({
-        from: 'Leeukopf Website <noreply@leeukopf.com>',
+        from: `Leeukopf Website <${process.env.RESEND_FROM_EMAIL || 'noreply@leeukopf.com'}>`,
         to: 'info@leeukopf.com',
         subject: `${added.length} new Meta lead${added.length === 1 ? '' : 's'}`,
         html: `<div style="font-family:Arial,sans-serif;font-size:14px">
