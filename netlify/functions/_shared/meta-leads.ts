@@ -27,7 +27,12 @@ export type LeadInterest = 'gelitup_distribution' | 'private_label_full' | 'bulk
 export const LEAD_INTERESTS: LeadInterest[] = ['gelitup_distribution', 'private_label_full', 'bulk'];
 export const REGISTRATION_URL = 'https://www.leeukopf.com/client-registration?utm_source=meta&utm_medium=lead_ads&utm_campaign=lead_followup';
 
-export type LeadEmail = { sentAt: string; sentBy: string; automatic?: boolean; to: string; subject: string; body: string; providerId: string | null };
+export type LeadEmail = {
+  sentAt: string; sentBy: string; automatic?: boolean; to: string; subject: string; body: string; providerId: string | null;
+  // filled in by resend-webhook (Resend delivery / open / click events)
+  deliveredAt?: string | null; openedAt?: string | null; openCount?: number; clickedAt?: string | null;
+  bouncedAt?: string | null; complainedAt?: string | null; problem?: string | null;
+};
 
 export type MetaLead = {
   id: string; // Meta lead id, or csv-… for imported rows without one
@@ -71,7 +76,7 @@ export async function writeLeads(leads: MetaLead[]): Promise<void> {
 }
 
 export const DEFAULT_TEMPLATE: Omit<EmailTemplate, 'updatedAt' | 'updatedBy'> = {
-  subject: 'Leeukopf Laboratories – please complete your registration',
+  subject: '{{first_name}}, your GEL.IT.UP distribution & private label enquiry – next step',
   body: `Dear {{first_name}},
 
 Thank you for your interest in Leeukopf Laboratories – we received your details through our {{form_name}} form.
@@ -139,8 +144,11 @@ export async function emailLead(
   if (!apiKey) throw new Error('Email service is not configured (RESEND_API_KEY).');
   if (!lead.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) throw new Error('This lead has no valid email address.');
   const template = await readTemplate();
+  // the admin editor shows the links as [Button: …] / [Chat on WhatsApp]; turn them back into the real links
+  const unmark = (t: string) =>
+    t.replace(/\[Button:\s*Complete your registration\]/gi, '{{registration_link}}').replace(/\[Chat on WhatsApp\]/gi, '{{whatsapp_link}}');
   const subject = fillTemplate(opts.subject || template.subject, lead).slice(0, 300);
-  const text = fillTemplate(opts.body || template.body, lead).slice(0, 20000);
+  const text = fillTemplate(unmark(opts.body || template.body), lead).slice(0, 20000);
   const { Resend } = await import('resend');
   const result = await new Resend(apiKey).emails.send({
     // Same verified sender as the rest of the site; replies still go to info@leeukopf.com.
@@ -514,4 +522,36 @@ export function leadsFromCsv(text: string): MetaLead[] {
       source: 'csv_import',
     })];
   });
+}
+
+
+/** Records a Resend event (delivered / opened / clicked / bounced) on the email it belongs to. */
+export async function recordEmailEvent(
+  providerId: string,
+  type: string,
+  at: string,
+  detail?: string,
+): Promise<boolean> {
+  const leads = await readLeads();
+  for (const lead of leads) {
+    const mail = lead.emails.find((m) => m.providerId === providerId);
+    if (!mail) continue;
+    if (type === 'email.delivered') mail.deliveredAt = mail.deliveredAt ?? at;
+    else if (type === 'email.opened') {
+      mail.openedAt = mail.openedAt ?? at;
+      mail.openCount = (mail.openCount ?? 0) + 1;
+    } else if (type === 'email.clicked') mail.clickedAt = mail.clickedAt ?? at;
+    else if (type === 'email.bounced') {
+      mail.bouncedAt = at;
+      mail.problem = detail || 'Bounced';
+    } else if (type === 'email.complained') {
+      mail.complainedAt = at;
+      mail.problem = 'Marked as spam';
+    } else if (type === 'email.delivery_delayed') mail.problem = mail.problem ?? 'Delivery delayed';
+    else return false;
+    lead.updatedAt = new Date().toISOString();
+    await writeLeads(leads);
+    return true;
+  }
+  return false;
 }

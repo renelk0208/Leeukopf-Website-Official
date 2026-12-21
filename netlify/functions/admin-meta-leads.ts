@@ -90,6 +90,7 @@ export const lambdaHandler: Handler = async (event) => {
         defaultTemplate: DEFAULT_TEMPLATE,
         sync: { ...sync, configured: metaConfigured() },
         autoEmail,
+        emailTracking: Boolean(process.env.RESEND_WEBHOOK_SECRET),
         whatsapp: WHATSAPP_NUMBER,
         registrationUrl: REGISTRATION_URL,
       });

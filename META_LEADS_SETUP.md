@@ -24,3 +24,11 @@ Admin → **Meta Leads** tab. Kept separate from website registrations (stored i
    - optional `META_LEADS_PAGE_ID` (default 706697112526756), `META_GRAPH_VERSION` (default v26.0)
    - `META_LEADS_SYNC=false` pauses the automatic check
 5. Redeploy, then press **Check Meta now** in the tab.
+
+## Email delivered / opened dates (Resend webhook)
+1. Resend → **Webhooks → Add endpoint**
+   - URL: `https://www.leeukopf.com/.netlify/functions/resend-webhook`
+   - Events: `email.delivered`, `email.opened`, `email.clicked`, `email.bounced`, `email.complained`, `email.delivery_delayed`
+2. Copy the endpoint's **signing secret** (`whsec_…`) → Netlify env var `RESEND_WEBHOOK_SECRET` → redeploy.
+3. Resend → **Domains** → the sending domain → turn on **Open tracking** (and Click tracking).
+Opens are an estimate: some email apps block or pre-load images, so "opened" can be missing or early.

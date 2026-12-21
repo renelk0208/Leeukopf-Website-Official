@@ -5,7 +5,19 @@ import { getNetlifyFunctionUrl } from '../../lib/netlifyFunctions';
 type LeadStatus = 'new' | 'contacted' | 'interested' | 'meeting' | 'samples' | 'won' | 'not_fit';
 type LeadInterest = 'gelitup_distribution' | 'private_label_full' | 'bulk';
 
-type LeadEmail = { sentAt: string; sentBy: string; automatic?: boolean; to: string; subject: string; body: string };
+type LeadEmail = {
+  sentAt: string; sentBy: string; automatic?: boolean; to: string; subject: string; body: string;
+  deliveredAt?: string | null; openedAt?: string | null; openCount?: number; clickedAt?: string | null;
+  bouncedAt?: string | null; complainedAt?: string | null; problem?: string | null;
+};
+
+function emailState(m: LeadEmail): { label: string; cls: string } {
+  if (m.bouncedAt || m.complainedAt) return { label: m.problem || 'Bounced', cls: 'text-red-300' };
+  if (m.clickedAt) return { label: 'Clicked registration', cls: 'text-emerald-300' };
+  if (m.openedAt) return { label: 'Opened', cls: 'text-emerald-300' };
+  if (m.deliveredAt) return { label: 'Delivered', cls: 'text-cyan-300' };
+  return { label: 'Sent', cls: 'text-blue-300' };
+}
 
 export type MetaLead = {
   id: string;
@@ -62,15 +74,16 @@ function firstName(fullName: string) {
   return fullName.replace(/[•|/].*$/, '').trim().split(/\s+/)[0] || 'there';
 }
 
-function fill(text: string, lead: MetaLead, whatsapp: string, registrationUrl: string) {
+function fill(text: string, lead: MetaLead, whatsapp: string) {
   const vars: Record<string, string> = {
     first_name: firstName(lead.fullName),
     full_name: lead.fullName,
     form_name: lead.formName || 'Facebook',
     country: lead.country,
     whatsapp: whatsapp.replace(/^\+30(\d{3})(\d{3})(\d{4})$/, '+30 $1 $2 $3'),
-    whatsapp_link: `https://wa.me/${whatsapp.replace(/\D/g, '')}`,
-    registration_link: registrationUrl,
+    // shown as they will look in the email; the server turns them back into the real links
+    whatsapp_link: '[Chat on WhatsApp]',
+    registration_link: '[Button: Complete your registration]',
   };
   return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k: string) => (k in vars ? vars[k] : m));
 }
@@ -84,7 +97,8 @@ export default function AdminMetaLeadsTab({ accessToken }: { accessToken: string
   const [sync, setSync] = useState<SyncInfo | null>(null);
   const [autoEmail, setAutoEmail] = useState<AutoEmail | null>(null);
   const [whatsapp, setWhatsapp] = useState('');
-  const [registrationUrl, setRegistrationUrl] = useState('');
+  const [emailTracking, setEmailTracking] = useState(true);
+
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -124,7 +138,8 @@ export default function AdminMetaLeadsTab({ accessToken }: { accessToken: string
       setSync(data.sync);
       setAutoEmail(data.autoEmail);
       setWhatsapp(data.whatsapp);
-      setRegistrationUrl(data.registrationUrl);
+      setEmailTracking(Boolean(data.emailTracking));
+
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load leads.');
     } finally {
@@ -154,7 +169,7 @@ export default function AdminMetaLeadsTab({ accessToken }: { accessToken: string
   function startEmail(lead: MetaLead) {
     if (!template) return;
     setComposeFor(lead);
-    setDraft({ subject: fill(template.subject, lead, whatsapp, registrationUrl), body: fill(template.body, lead, whatsapp, registrationUrl) });
+    setDraft({ subject: fill(template.subject, lead, whatsapp), body: fill(template.body, lead, whatsapp) });
   }
 
   async function sendEmail() {
@@ -256,10 +271,11 @@ export default function AdminMetaLeadsTab({ accessToken }: { accessToken: string
 
   function exportCsv() {
     const cell = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const head = ['Received', 'Name', 'Email', 'Phone', 'Country', 'Form', 'Campaign', 'Status', 'Interests', 'Emails sent', 'Last email', 'WhatsApp', 'Zoom', 'Notes'];
+    const head = ['Received', 'Name', 'Email', 'Phone', 'Country', 'Form', 'Campaign', 'Status', 'Interests', 'Emails sent', 'Last email', 'Delivered', 'Opened', 'WhatsApp', 'Zoom', 'Notes'];
     const body = shown.map((l) =>
       [when(l.createdTime), l.fullName, l.email, l.phone, l.country, l.formName, l.campaignName, STATUS[l.status].label,
         l.interests.map((i) => INTERESTS[i]).join('; '), String(l.emails.length), when(l.emails[l.emails.length - 1]?.sentAt ?? null),
+        when(l.emails[l.emails.length - 1]?.deliveredAt ?? null), when(l.emails[l.emails.length - 1]?.openedAt ?? null),
         when(l.whatsappAt), when(l.meetingAt), l.notes].map(cell).join(','),
     );
     const blob = new Blob(['\uFEFF' + [head.map(cell).join(','), ...body].join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -337,6 +353,9 @@ export default function AdminMetaLeadsTab({ accessToken }: { accessToken: string
               ? `Every new lead since ${when(autoEmail.since)} gets the standard email (replies go to info@leeukopf.com) as soon as it arrives. Older leads: send by hand.`
               : 'Off: nothing is sent automatically. Send emails by hand below.'}
           </p>
+          {!emailTracking && (
+            <p className="mt-1 text-amber-300 text-xs">Delivered / opened dates are not connected yet (Resend webhook – see META_LEADS_SETUP.md). Sent dates are recorded.</p>
+          )}
           <button onClick={() => { setTemplateDraft({ subject: template?.subject ?? '', body: template?.body ?? '' }); setEditingTemplate((v) => !v); }}
             className="mt-2 text-cyan-300 underline text-xs">{editingTemplate ? 'Close the standard email' : 'View / edit the standard email'}</button>
         </div>
@@ -427,7 +446,11 @@ export default function AdminMetaLeadsTab({ accessToken }: { accessToken: string
                     </td>
                     <td className="px-4 py-3 text-xs">
                       {last ? (
-                        <span className="text-emerald-300">{last.automatic ? 'Auto-sent' : 'Sent'} {when(last.sentAt)}{l.emails.length > 1 && ` (${l.emails.length}×)`}</span>
+                        <div>
+                          <span className={emailState(last).cls}>{emailState(last).label}</span>
+                          <div className="text-gray-500">{last.automatic ? 'auto · ' : ''}sent {when(last.sentAt)}{l.emails.length > 1 && ` (${l.emails.length}×)`}</div>
+                          {last.openedAt && <div className="text-gray-500">opened {when(last.openedAt)}</div>}
+                        </div>
                       ) : (
                         <span className="text-amber-300">Not sent</span>
                       )}
@@ -462,7 +485,7 @@ export default function AdminMetaLeadsTab({ accessToken }: { accessToken: string
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => busy !== composeFor.id && setComposeFor(null)}>
           <div className="w-full max-w-2xl bg-slate-900 border border-cyan-500/30 rounded-2xl p-6 space-y-3" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-lg font-semibold text-white">Email {composeFor.fullName}</h3>
-            <p className="text-xs text-gray-400">To {composeFor.email} · from Leeukopf Laboratories, replies go to info@leeukopf.com · you can change the text for this lead before sending · the registration link shows as a “Complete your registration” button and the WhatsApp link as “Chat on WhatsApp”</p>
+            <p className="text-xs text-gray-400">To {composeFor.email} · from Leeukopf Laboratories, replies go to info@leeukopf.com · you can change the text for this lead before sending · [Button: …] and [Chat on WhatsApp] become a real button and link in the email</p>
             <input value={draft.subject} onChange={(e) => setDraft((d) => ({ ...d, subject: e.target.value }))}
               className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" />
             <textarea value={draft.body} onChange={(e) => setDraft((d) => ({ ...d, body: e.target.value }))} rows={16}
@@ -562,8 +585,15 @@ function LeadDetails({ lead, busy, onUpdate }: {
           <div key={idx} className="rounded-lg border border-slate-700 p-2">
             <button onClick={() => setOpenEmail(openEmail === idx ? null : idx)} className="w-full text-left">
               <div className="text-xs text-white">{m.subject}</div>
-              <div className="text-[11px] text-gray-400">{when(m.sentAt)} · {m.automatic ? 'automatic' : m.sentBy}</div>
+              <div className="text-[11px] text-gray-400">{m.automatic ? 'automatic' : m.sentBy}</div>
             </button>
+            <div className="mt-1 grid grid-cols-2 gap-x-2 text-[11px]">
+              <span className="text-gray-500">Sent</span><span className="text-gray-200">{when(m.sentAt)}</span>
+              <span className="text-gray-500">Delivered</span><span className="text-gray-200">{when(m.deliveredAt ?? null)}</span>
+              <span className="text-gray-500">Opened</span><span className="text-gray-200">{when(m.openedAt ?? null)}{(m.openCount ?? 0) > 1 && ` (${m.openCount}×)`}</span>
+              <span className="text-gray-500">Clicked</span><span className="text-gray-200">{when(m.clickedAt ?? null)}</span>
+              {m.problem && <><span className="text-red-400">Problem</span><span className="text-red-300">{m.problem} {when(m.bouncedAt ?? m.complainedAt ?? null)}</span></>}
+            </div>
             {openEmail === idx && <pre className="mt-2 whitespace-pre-wrap text-[11px] text-gray-300 font-sans">{m.body}</pre>}
           </div>
         ))}
